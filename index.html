@@ -1,1 +1,720 @@
+<!-- שקופית פתיחה: ברוך הבא (מופיעה אוטומטית בכניסה לאפליקציה) -->
+<div id="welcome-overlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-indigo-700 via-purple-700 to-indigo-900 flex items-center justify-center p-4 transition-opacity duration-500">
+    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-8 sm:p-12 max-w-lg w-full text-center text-white shadow-2xl fade-in">
+        <div class="w-20 h-20 bg-white text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <i class="ph ph-graduation-cap text-5xl"></i>
+        </div>
+        <span class="inline-block bg-white/20 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-4">
+            המורה החכם 2026
+        </span>
+        <h1 id="welcome-title" class="text-4xl sm:text-5xl font-black mb-4 leading-tight">
+            ברוך הבא! 👋
+        </h1>
+        <p id="welcome-desc" class="text-indigo-100 text-base sm:text-lg mb-8 leading-relaxed">
+            שמחים שהגעת לאפליקציית הלימודים שלך. כאן תוכל לקבל עזרה בשיעורי בית, להתכונן למבחנים וללמוד שפות עם מורה פרטי!
+        </p>
+        <button onclick="enterApp()" class="w-full sm:w-auto bg-white text-indigo-700 hover:bg-indigo-50 font-black text-lg px-10 py-4 rounded-2xl shadow-xl transition-all hover:scale-105 flex items-center justify-center gap-2 mx-auto">
+            <span id="welcome-enter-btn">כניסה לאפליקציה</span>
+            <i class="ph ph-arrow-left text-2xl"></i>
+        </button>
 
+        <!-- בחירת שפת הדיבור עם המורה -->
+        <div class="mt-8 pt-6 border-t border-white/20">
+            <p id="welcome-lang-label" class="text-indigo-100 text-sm font-bold mb-3">איזו שפה אתה רוצה לדבר עם המורה?</p>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" onclick="setTeacherLanguage('עברית', this)" class="teacher-lang-btn bg-white text-indigo-700 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">עברית</button>
+                <button type="button" onclick="setTeacherLanguage('רוסית', this)" class="teacher-lang-btn bg-white/15 hover:bg-white/25 text-white border border-white/20 px-4 py-2 rounded-xl text-sm font-bold transition-all">רוסית</button>
+                <button type="button" onclick="setTeacherLanguage('אנגלית', this)" class="teacher-lang-btn bg-white/15 hover:bg-white/25 text-white border border-white/20 px-4 py-2 rounded-xl text-sm font-bold transition-all">אנגלית</button>
+                <button type="button" onclick="setTeacherLanguage('ערבית', this)" class="teacher-lang-btn bg-white/15 hover:bg-white/25 text-white border border-white/20 px-4 py-2 rounded-xl text-sm font-bold transition-all">ערבית</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- סרגל ניווט עליון -->
+<nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+            <!-- לוגו ושם האפליקציה -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md">
+                    <i class="ph ph-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl text-slate-900 leading-tight">המורה החכם</h1>
+                    <p class="text-xs text-slate-500 font-medium">שיעורי בית ומבחנים בקלות</p>
+                </div>
+            </div>
+
+            <!-- תפריט ניווט למסכים גדולים -->
+            <div class="hidden md:flex items-center space-x-1 space-x-reverse">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-indigo-50 text-indigo-700">
+                    <i class="ph ph-house ml-1.5 text-lg align-middle"></i>ראשי
+                </button>
+                <button onclick="switchTab('homework')" id="nav-homework" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i class="ph ph-book-open-text ml-1.5 text-lg align-middle"></i>עוזר לשיעורי בית
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i class="ph ph-exam ml-1.5 text-lg align-middle"></i>הכנה למבחנים
+                </button>
+                <button onclick="switchTab('tutor')" id="nav-tutor" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100">
+                    <i class="ph ph-translate ml-1.5 text-lg align-middle text-rose-500"></i>מורה פרטי לשפות
+                </button>
+                <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 border border-slate-200 mr-2">
+                    <i class="ph ph-chart-bar ml-1.5 text-lg align-middle text-emerald-600"></i>ניהול וכניסות (Backend)
+                </button>
+            </div>
+
+            <!-- כפתור מונה כניסות מהיר -->
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                    כניסות: <span id="header-visit-count">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- תפריט ניווט למסכים קטנים (מובייל) -->
+    <div class="md:hidden flex justify-around border-t border-slate-100 bg-white px-2 py-2">
+        <button onclick="switchTab('home')" class="flex flex-col items-center text-xs text-slate-600 p-1">
+            <i class="ph ph-house text-xl"></i><span>ראשי</span>
+        </button>
+        <button onclick="switchTab('homework')" class="flex flex-col items-center text-xs text-slate-600 p-1">
+            <i class="ph ph-book-open-text text-xl"></i><span>שיעורי בית</span>
+        </button>
+        <button onclick="switchTab('quiz')" class="flex flex-col items-center text-xs text-slate-600 p-1">
+            <i class="ph ph-exam text-xl"></i><span>מבחנים</span>
+        </button>
+        <button onclick="switchTab('tutor')" class="flex flex-col items-center text-xs text-rose-600 p-1 font-medium">
+            <i class="ph ph-translate text-xl"></i><span>שפות</span>
+        </button>
+        <button onclick="switchTab('admin')" class="flex flex-col items-center text-xs text-emerald-600 p-1 font-medium">
+            <i class="ph ph-chart-bar text-xl"></i><span>כניסות</span>
+        </button>
+    </div>
+</nav>
+
+<!-- תוכן ראשי -->
+<main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- מסך בית (Home) -->
+    <section id="tab-home" class="tab-content fade-in">
+        <div class="bg-gradient-to-l from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-8 sm:p-12 text-white shadow-xl mb-10 relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+                    ברוכים הבאים לאפליקציית הלימודים המתקדמת
+                </span>
+                <h2 id="home-hero-title" class="text-3xl sm:text-5xl font-black mb-4 leading-tight">
+                    להצליח בשיעורי הבית ובמבחנים בקלות!
+                </h2>
+                <p id="home-hero-desc" class="text-indigo-100 text-base sm:text-lg mb-8 leading-relaxed">
+                    קבלו עזרה מיידית עם הסברים חכמים מבוססי אינטרנט לשיעורי הבית, ותרגלו מבחנים בכל 9 המקצועות.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <button id="home-btn-hw" onclick="switchTab('homework')" class="bg-white text-indigo-700 hover:bg-indigo-50 font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+                        <i class="ph ph-sparkle text-xl"></i>
+                        התחל לפתור שיעורי בית
+                    </button>
+                    <button id="home-btn-quiz" onclick="switchTab('quiz')" class="bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2">
+                        <i class="ph ph-exam text-xl"></i>
+                        עבור להכנה למבחנים
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- כרטיסיות פיצ'רים -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div onclick="switchTab('homework')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-indigo-300 transition-all cursor-pointer group">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="ph ph-chats-circle text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">עוזר חכם לשיעורי בית</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">שאלו כל שאלה במתמטיקה, אנגלית, היסטוריה או מדעים וקבלו הסבר מפורט שלב אחר שלב.</p>
+            </div>
+
+            <div onclick="switchTab('quiz')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-purple-300 transition-all cursor-pointer group">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="ph ph-check-square-offset text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">מחולל מבחני תרגול</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">בחרו מקצוע ורמת קושי, ותרגלו שאלות אמריקאיות עם ציון מיידי והסברים לתשובות הנכונות.</p>
+            </div>
+
+            <div onclick="switchTab('tutor')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-rose-300 transition-all cursor-pointer group">
+                <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="ph ph-translate text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">מורה פרטי לשפות</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">בחרו איזו שפה שתרצו ללמוד ותרגלו שיחה, אוצר מילים והגייה עם מורה פרטי אישי.</p>
+            </div>
+
+            <div onclick="switchTab('admin')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-emerald-300 transition-all cursor-pointer group">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="ph ph-database text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2">פאנל ניהול (Backend)</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">עקבו בזמן אמת אחרי מספר האנשים שנכנסו לאפליקציה, צפו ביומן כניסות ונתוני שימוש.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- מסך עוזר לשיעורי בית (Homework Helper) -->
+    <section id="tab-homework" class="tab-content hidden fade-in">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[70vh] min-h-[500px]">
+            <!-- כותרת הצ'אט -->
+            <div class="bg-slate-900 text-white p-4 sm:p-5 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-500 p-2 rounded-xl">
+                        <i class="ph ph-robot text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 id="hw-header-title" class="font-bold text-lg">העוזר החכם לשיעורי בית</h2>
+                        <p id="hw-header-sub" class="text-xs text-slate-300">זמין לעזור לך להבין כל נושא בבית הספר</p>
+                    </div>
+                </div>
+                <select id="hw-subject" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="כללי">כל המקצועות</option>
+                    <option value="מתמטיקה">מתמטיקה</option>
+                    <option value="אנגלית">אנגלית</option>
+                    <option value="מדעים">מדעים</option>
+                    <option value="היסטוריה">היסטוריה</option>
+                </select>
+            </div>
+
+            <!-- אזור ההודעות -->
+            <div id="chat-messages" class="flex-grow p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50">
+                <!-- הודעת פתיחה -->
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 font-bold">
+                        <i class="ph ph-robot text-xl"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
+                        <p class="text-sm text-slate-800 leading-relaxed">
+                            היי! אני העוזר שלך לשיעורי הבית. במה נתקעת היום? אפשר לשאול אותי שאלות בחשבון, לבקש עזרה בכתיבת משפטים באנגלית, או לבקש סיכום קצר בהיסטוריה.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- שדה הזנת שאלה -->
+            <div class="p-4 bg-white border-t border-slate-200">
+                <form id="homework-form" onsubmit="handleHomeworkSubmit(event)" class="flex gap-2">
+                    <input type="text" id="hw-input" placeholder="כתוב את השאלה שלך כאן... (למשל: איך פותרים משוואה ריבועית?)" 
+                        class="flex-grow bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all" required>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold text-sm transition-colors flex items-center gap-2 shadow-sm">
+                        <span>שלח</span>
+                        <i class="ph ph-paper-plane-right text-lg"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- מסך הכנה למבחנים (Quiz) -->
+    <section id="tab-quiz" class="tab-content hidden fade-in">
+        <div class="max-w-3xl mx-auto">
+            <!-- בחירת נושא למבחן -->
+            <div id="quiz-setup" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center">
+                <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="ph ph-exam text-3xl"></i>
+                </div>
+                <h2 id="quiz-setup-title" class="text-2xl font-black text-slate-900 mb-2">מוכנים לבדוק את עצמכם?</h2>
+                <p id="quiz-setup-desc" class="text-slate-600 mb-8">בחרו מקצוע והתחילו מבחן תרגול קצר שיכין אתכם למבחן האמיתי.</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                    <button onclick="openTopicPrompt('היסטוריה')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50 transition-all group">
+                        <i class="ph ph-scroll text-3xl text-amber-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">היסטוריה</span>
+                    </button>
+                    <button onclick="openTopicPrompt('גאוגרפיה')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition-all group">
+                        <i class="ph ph-globe-hemisphere-east text-3xl text-teal-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">גאוגרפיה</span>
+                    </button>
+                    <button onclick="openTopicPrompt('תנ״ך')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-yellow-500 hover:bg-yellow-50 transition-all group">
+                        <i class="ph ph-book-open text-3xl text-yellow-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">תנ״ך</span>
+                    </button>
+                    <button onclick="openTopicPrompt('אלקטרוניקה')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-cyan-500 hover:bg-cyan-50 transition-all group">
+                        <i class="ph ph-cpu text-3xl text-cyan-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">אלקטרוניקה</span>
+                    </button>
+                    <button onclick="openTopicPrompt('פיזיקה')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-violet-500 hover:bg-violet-50 transition-all group">
+                        <i class="ph ph-atom text-3xl text-violet-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">פיזיקה</span>
+                    </button>
+                    <button onclick="openTopicPrompt('מתמטיקה')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all group">
+                        <i class="ph ph-calculator text-3xl text-indigo-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">מתמטיקה</span>
+                    </button>
+                    <button onclick="openTopicPrompt('אנגלית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-all group">
+                        <i class="ph ph-translate text-3xl text-blue-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">אנגלית</span>
+                    </button>
+                    <button onclick="openTopicPrompt('אזרחות')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all group">
+                        <i class="ph ph-scales text-3xl text-emerald-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">אזרחות</span>
+                    </button>
+                    <button onclick="openTopicPrompt('ספרות')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                        <i class="ph ph-feather text-3xl text-rose-600 mb-2 block group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-slate-800">ספרות</span>
+                    </button>
+                </div>
+
+                <!-- בחירת נושא חופשי למבחן -->
+                <div class="border-t border-slate-100 pt-6 mt-2">
+                    <p id="custom-quiz-label" class="text-sm font-bold text-slate-700 mb-3">כתוב איזה נושא שאתה רוצה למבחן (בכל מקצוע):</p>
+                    <form onsubmit="handleCustomQuizSubmit(event)" class="max-w-xl mx-auto space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="custom-quiz-topic" placeholder="למשל: שברים, מערכת השמש, דקדוק באנגלית, ציונות..." 
+                                class="flex-grow bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition-all" required>
+                            <button type="submit" id="custom-quiz-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
+                                <i class="ph ph-magic-wand text-lg"></i>
+                                <span>צור מבחן</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 text-sm">
+                            <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                                <span class="font-bold text-xs">מספר שאלות:</span>
+                                <select id="quiz-count" class="bg-transparent font-medium focus:outline-none">
+                                    <option value="3">3 שאלות</option>
+                                    <option value="5">5 שאלות</option>
+                                    <option value="10">10 שאלות</option>
+                                    <option value="25" selected>25 שאלות</option>
+                                </select>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                                <span class="font-bold text-xs">רמת קושי:</span>
+                                <select id="quiz-difficulty" class="bg-transparent font-medium focus:outline-none">
+                                    <option value="קל">קל</option>
+                                    <option value="בינוני" selected>בינוני</option>
+                                    <option value="קשה">קשה (אתגר)</option>
+                                </select>
+                            </label>
+                        </div>
+                    </form>
+                    <div id="quiz-loading" class="hidden mt-4 text-sm text-purple-600 font-medium flex items-center justify-center gap-2">
+                        <i class="ph ph-spinner animate-spin text-lg"></i>
+                        <span>בונה עבורך מבחן מותאם אישית...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- מסך מבחן פעיל -->
+            <div id="quiz-active" class="hidden bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
+                    <span id="quiz-subject-badge" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-full">מקצוע</span>
+                    <span id="quiz-progress" class="text-sm font-bold text-slate-500">שאלה 1 מתוך 3</span>
+                </div>
+                <h3 id="quiz-question" class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 leading-relaxed"></h3>
+                <div id="quiz-options" class="space-y-3 mb-6"></div>
+                <div id="quiz-feedback" class="hidden"></div>
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="resetQuiz()" class="text-slate-500 hover:text-slate-700 text-sm font-medium transition-colors">ביטול וחזרה</button>
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+                        <span>לשאלה הבאה</span>
+                        <i class="ph ph-arrow-left text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- מסך סיום מבחן ותוצאה -->
+            <div id="quiz-result" class="hidden bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center">
+                <div id="result-icon" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl"></div>
+                <h2 class="text-3xl font-black text-slate-900 mb-2">סיימת את המבחן!</h2>
+                <p class="text-slate-600 mb-6">הציון שלך הוא:</p>
+                <div id="result-score" class="text-5xl font-black text-indigo-600 mb-8">100</div>
+                <button onclick="resetQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition-all">
+                    חזור לבחירת מבחן
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- מסך מורה פרטי לשפות (Language Tutor) -->
+    <section id="tab-tutor" class="tab-content hidden fade-in">
+        <!-- שלב בחירת השפה -->
+        <div id="tutor-setup" class="max-w-4xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="ph ph-translate text-3xl"></i>
+            </div>
+            <h2 id="tutor-setup-title" class="text-3xl font-black text-slate-900 mb-2">שלום! אני המורה הפרטי שלך לשפות</h2>
+            <p id="tutor-setup-desc" class="text-slate-600 mb-8 text-base">איזו שפה תרצה ללמוד ולתרגל איתי היום? בחר מהרשימה או כתוב כל שפה אחרת!</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
+                <button onclick="startLanguageTutor('אנגלית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇬🇧</span>
+                    <span class="font-bold text-slate-800">אנגלית</span>
+                </button>
+                <button onclick="startLanguageTutor('ערבית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🌍</span>
+                    <span class="font-bold text-slate-800">ערבית</span>
+                </button>
+                <button onclick="startLanguageTutor('ספרדית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇪🇸</span>
+                    <span class="font-bold text-slate-800">ספרדית</span>
+                </button>
+                <button onclick="startLanguageTutor('צרפתית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇫🇷</span>
+                    <span class="font-bold text-slate-800">צרפתית</span>
+                </button>
+                <button onclick="startLanguageTutor('רוסית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇷🇺</span>
+                    <span class="font-bold text-slate-800">רוסית</span>
+                </button>
+                <button onclick="startLanguageTutor('איטלקית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇮🇹</span>
+                    <span class="font-bold text-slate-800">איטלקית</span>
+                </button>
+                <button onclick="startLanguageTutor('גרמנית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇩🇪</span>
+                    <span class="font-bold text-slate-800">גרמנית</span>
+                </button>
+                <button onclick="startLanguageTutor('יפנית')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 transition-all group">
+                    <span class="text-3xl block mb-2 group-hover:scale-110 transition-transform">🇯🇵</span>
+                    <span class="font-bold text-slate-800">יפנית</span>
+                </button>
+            </div>
+
+            <div class="border-t border-slate-100 pt-6">
+                <p class="text-sm font-bold text-slate-700 mb-3">לא מצאת את השפה שלך? כתוב כאן:</p>
+                <form onsubmit="handleCustomLanguageSubmit(event)" class="max-w-md mx-auto flex gap-2">
+                    <input type="text" id="custom-lang-input" placeholder="למשל: סינית, פורטוגזית, יוונית..." 
+                        class="flex-grow bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all" required>
+                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors shadow-sm">
+                        התחל ללמוד
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- שלב השיעור והצ'אט עם המורה הפרטי -->
+        <div id="tutor-active" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[70vh] min-h-[500px]">
+            <div class="bg-rose-600 text-white p-4 sm:p-5 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-xl">
+                        <i class="ph ph-chats-teardrop text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg">מורה פרטי - <span id="tutor-lang-title">אנגלית</span></h2>
+                        <p class="text-xs text-rose-100">מתרגלים אוצר מילים, הגייה ושיחה ביחד</p>
+                    </div>
+                </div>
+                <button onclick="resetTutor()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors">
+                    החלף שפה
+                </button>
+            </div>
+
+            <!-- אזור הודעות השיעור -->
+            <div id="tutor-messages" class="flex-grow p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-50"></div>
+
+            <!-- כפתורי עזר מהירים לתלמיד -->
+            <div class="px-4 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-2">
+                <button type="button" onclick="sendQuickTutorPrompt('תלמד אותי 5 מילים חשובות למתחילים עם תרגום והגייה')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-full transition-colors">
+                    5 מילים למתחילים
+                </button>
+                <button type="button" onclick="sendQuickTutorPrompt('איך אומרים שלום, מה שלומך ותודה?')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-full transition-colors">
+                    ברכות ונימוסים
+                </button>
+                <button type="button" onclick="sendQuickTutorPrompt('תעשה איתי תרגול שיחה קצר ברמה קלה')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-full transition-colors">
+                    תרגול שיחה קצר
+                </button>
+            </div>
+
+            <!-- שדה הזנת הודעה למורה -->
+            <div class="p-4 bg-white border-t border-slate-200">
+                <form onsubmit="handleTutorSubmit(event)" class="flex gap-2">
+                    <input type="text" id="tutor-input" placeholder="שאל את המורה איך אומרים מילה או נסה לכתוב משפט..." 
+                        class="flex-grow bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all" required>
+                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-3 rounded-xl font-bold text-sm transition-colors flex items-center gap-2 shadow-sm">
+                        <span>שלח</span>
+                        <i class="ph ph-paper-plane-right text-lg"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- מסך ניהול וכניסות (Backend Dashboard) -->
+    <section id="tab-admin" class="tab-content hidden fade-in">
+        <!-- מסך נעילה בסיסמה - רק מנהל האפליקציה יכול לראות כניסות -->
+        <div id="admin-lock-screen" class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center my-8">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="ph ph-lock-key text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900 mb-2">כניסה לנתוני ניהול בלבד</h2>
+            <p class="text-slate-500 text-sm mb-6">אזור זה מוגן בסיסמה כדי שרק אתה תוכל לצפות במספר הכניסות וביומן.</p>
+            <form onsubmit="unlockAdmin(event)" class="space-y-4">
+                <input type="password" id="admin-pass-input" placeholder="הזן סיסמת מנהל..." 
+                    class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" required>
+                <p id="admin-pass-error" class="hidden text-red-500 text-xs font-bold">הסיסמה שגויה, נסה שוב.</p>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                    <i class="ph ph-lock-open text-lg"></i>
+                    <span>פתח נתוני כניסות</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- תוכן פאנל הניהול (מוסתר עד להזנת הסיסמה) -->
+        <div id="admin-dashboard-content" class="hidden">
+            <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="ph ph-database text-emerald-600"></i>
+                        פאנל ניהול ובקאנד (Backend Analytics)
+                    </h2>
+                    <p class="text-slate-500 text-sm">כאן תוכל לבדוק כמה אנשים נכנסו לאפליקציה וצפו בתוכן.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openChangePassModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                        <i class="ph ph-key text-lg"></i>
+                        שנה סיסמה
+                    </button>
+                    <button onclick="lockAdmin()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                        <i class="ph ph-lock text-lg"></i>
+                        נעל
+                    </button>
+                    <button onclick="resetAnalytics()" class="bg-red-50 hover:bg-red-100 text-red-600 text-sm font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                        <i class="ph ph-trash text-lg"></i>
+                        איפוס נתונים
+                    </button>
+                    <button onclick="simulateNewVisitor()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                        <i class="ph ph-user-plus text-lg"></i>
+                        דמה כניסת משתמש חדש
+                    </button>
+                </div>
+            </div>
+
+            <!-- כרטיסי סטטיסטיקה -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl">
+                        <i class="ph ph-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">סה״כ כניסות</p>
+                        <h3 id="admin-total-visits" class="text-3xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl">
+                        <i class="ph ph-chats-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">שאלות שיעורי בית</p>
+                        <h3 id="admin-hw-count" class="text-3xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                    <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-3xl">
+                        <i class="ph ph-exam"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">מבחנים שהושלמו</p>
+                        <h3 id="admin-quiz-count" class="text-3xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- טבלת יומן כניסות -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i class="ph ph-clock-counter-clockwise text-indigo-600 text-xl"></i>
+                        יומן כניסות אחרונות
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-100">
+                            <tr>
+                                <th class="py-3 px-5">מספר כניסה</th>
+                                <th class="py-3 px-5">תאריך ושעה</th>
+                                <th class="py-3 px-5">מכשיר</th>
+                                <th class="py-3 px-5">סטטוס</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visit-log-body" class="divide-y divide-slate-100">
+                            <!-- רשומות ייטענו כאן דינמית -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- חלונית שינוי סיסמת מנהל -->
+    <div id="change-pass-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl fade-in">
+            <h3 class="text-xl font-black text-slate-900 mb-2">שינוי סיסמת מנהל</h3>
+            <p class="text-slate-500 text-sm mb-4">בחר סיסמה חדשה לצפייה בכניסות:</p>
+            <form onsubmit="saveNewAdminPass(event)" class="space-y-4">
+                <input type="text" id="new-admin-pass" placeholder="סיסמה חדשה..." 
+                    class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required>
+                <p id="pass-saved-msg" class="hidden text-emerald-600 text-xs font-bold">הסיסמה עודכנה בהצלחה!</p>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-grow bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">שמור</button>
+                    <button type="button" onclick="closeChangePassModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm transition-colors">סגור</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+
+<!-- תחתית הדף -->
+<footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 text-center text-slate-500 text-sm">
+        נבנה עבור תלמידים מצטיינים &bull; המורה החכם 2026
+    </div>
+</footer>
+
+<!-- לוגיקת JavaScript -->
+<script>
+    // --- 1. מערכת אנליטיקס ובקאנד (ניהול מונה כניסות) ---
+    let appStats = {
+        totalVisits: 0,
+        hwQuestions: 0,
+        quizzesDone: 0,
+        logs: []
+    };
+
+    function initBackend() {
+        const savedData = localStorage.getItem('smart_school_backend');
+        if (savedData) {
+            appStats = JSON.parse(savedData);
+        }
+        recordVisit();
+    }
+
+    function recordVisit() {
+        appStats.totalVisits += 1;
+        const now = new Date();
+        const isMobile = window.innerWidth < 768 ? 'נייד (Mobile)' : 'מחשב (Desktop)';
+        
+        appStats.logs.unshift({
+            id: appStats.totalVisits,
+            time: now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL'),
+            device: isMobile,
+            status: 'פעיל'
+        });
+
+        if (appStats.logs.length > 15) appStats.logs.pop();
+        
+        saveAndRenderStats();
+    }
+
+    function simulateNewVisitor() {
+        recordVisit();
+    }
+
+    function resetAnalytics() {
+        appStats = { totalVisits: 0, hwQuestions: 0, quizzesDone: 0, logs: [] };
+        saveAndRenderStats();
+    }
+
+    function saveAndRenderStats() {
+        try {
+            localStorage.setItem('smart_school_backend', JSON.stringify(appStats));
+        } catch (e) {}
+
+        document.getElementById('header-visit-count').innerText = appStats.totalVisits;
+        document.getElementById('admin-total-visits').innerText = appStats.totalVisits;
+        document.getElementById('admin-hw-count').innerText = appStats.hwQuestions;
+        document.getElementById('admin-quiz-count').innerText = appStats.quizzesDone;
+
+        const logBody = document.getElementById('visit-log-body');
+        if (appStats.logs.length === 0) {
+            logBody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">אין עדיין רשומות כניסה</td></tr>';
+            return;
+        }
+
+        logBody.innerHTML = appStats.logs.map(log => `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3 px-5 font-bold text-slate-700">#${log.id}</td>
+                <td class="py-3 px-5 text-slate-600">${log.time}</td>
+                <td class="py-3 px-5 text-slate-600">${log.device}</td>
+                <td class="py-3 px-5">
+                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">${log.status}</span>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // --- 2. ניווט בין לשוניות (Tabs) ---
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+            btn.classList.add('text-slate-600');
+        });
+        const activeBtn = document.getElementById('nav-' + tabId);
+        if (activeBtn) {
+            activeBtn.classList.add('bg-indigo-50', 'text-indigo-700');
+            activeBtn.classList.remove('text-slate-600');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- 3. עוזר לשיעורי בית (צ'אט חכם) ---
+    async function handleHomeworkSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('hw-input');
+        const subject = document.getElementById('hw-subject').value;
+        const text = input.value.trim();
+        if (!text) return;
+
+        addChatMessage(text, 'user');
+        input.value = '';
+
+        appStats.hwQuestions += 1;
+        saveAndRenderStats();
+
+        const loadingId = addLoadingMessage();
+
+        try {
+            const aiData = await fetchRealAnswerFromAI(text, subject);
+            removeLoadingMessage(loadingId);
+            addChatMessage(aiData.text, 'bot', text, subject, aiData.sources);
+        } catch (error) {
+            removeLoadingMessage(loadingId);
+            const fallbackReply = generateSmartReply(text, subject);
+            addChatMessage(fallbackReply, 'bot', text, subject, []);
+        }
+    }
+
+    function addLoadingMessage() {
+        const container = document.getElementById('chat-messages');
+        const id = 'loading-' + Date.now();
+        const div = document.createElement('div');
+        div.id = id;
+        div.className = 'flex items-start gap-3 fade-in';
+        div.innerHTML = `
+            <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 font-bold">
+                <i class="ph ph-robot text-xl animate-bounce"></i>
+            </div>
+            <div class="bg-white border border-slate-200 p-4 rounded-2xl rounded-tr-none shadow-sm">
+                <p class="text-sm text-slate-500 flex items-center gap-2">
+                    <i class="ph ph-spinner animate-spin text-lg text-indigo-600"></i>
+                    פותר את התרגיל ומחפש הסבר...
+                </p>
+            </div>
+        `;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return id;
+    }
+
+    function removeLoadingMessage(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+
+    async function fetchRealAnswerFromAI(question, subject) {
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const systemPrompt = `אתה מורה פרטי חכם, מדויק וסבלני לתלמידים. המקצוע הנוכחי הוא: ${subject}. 
